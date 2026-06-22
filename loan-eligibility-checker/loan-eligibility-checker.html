@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoanScan — Loan Eligibility Assessment</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:      #0f1c2e;
+  --navy-mid:  #162338;
+  --navy-soft: #1e3050;
+  --navy-line: #2a4060;
+  --gold:      #c9a84c;
+  --gold-dim:  #a8893e;
+  --gold-pale: rgba(201,168,76,0.12);
+  --white:     #ffffff;
+  --off-white: #f5f7fa;
+  --slate:     #8fa3bc;
+  --slate-dim: #5c7a96;
+  --text:      #e8edf4;
+  --text-muted:#8fa3bc;
+  --text-dim:  #546a82;
+  --success:   #2dd4a0;
+  --success-bg:rgba(45,212,160,0.1);
+  --danger:    #f87171;
+  --danger-bg: rgba(248,113,113,0.1);
+  --amber:     #fbbf24;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NAV ────────────────────────────────────────────── */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 64px;
+  border-bottom: 1px solid var(--navy-line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--navy);
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  background: var(--gold);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  color: var(--navy);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.brand-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: -0.02em;
+}
+.brand-name span { color: var(--gold); }
+.nav-pill {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: var(--gold-pale);
+  border: 1px solid rgba(201,168,76,0.25);
+  border-radius: 20px;
+  padding: 5px 14px;
+}
+
+/* ── PAGE GRID ──────────────────────────────────────── */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* ── LEFT: FORM ─────────────────────────────────────── */
+.form-col {}
+
+.form-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.form-headline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+.form-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  max-width: 400px;
+}
+
+.section-card {
+  background: var(--navy-mid);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem 1.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.section-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--navy-line);
+}
+.section-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--gold-pale);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 15px;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.section-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+
+/* ── FIELD ──────────────────────────────────────────── */
+.field { margin-bottom: 1.5rem; }
+.field:last-child { margin-bottom: 0; }
+
+.field-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+.field-value-badge {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--navy-soft);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  color: var(--white);
+  min-width: 64px;
+  text-align: center;
+  transition: color .2s, border-color .2s;
+}
+.field-note {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 7px;
+}
+
+/* ── RANGE SLIDER ───────────────────────────────────── */
+.track-wrap { position: relative; }
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--navy-line);
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(201,168,76,0.15);
+  cursor: pointer;
+  transition: box-shadow .15s, transform .1s;
+}
+input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgba(201,168,76,0.2); }
+input[type=range]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--white); border: 2px solid var(--gold);
+  cursor: pointer;
+}
+.track-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+}
+.track-label { font-size: 10px; color: var(--text-dim); }
+
+/* ── NUMBER INPUT ───────────────────────────────────── */
+.num-input-wrap { position: relative; }
+.num-prefix {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--slate);
+  pointer-events: none;
+}
+.num-suffix {
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+input[type=number] {
+  width: 100%;
+  padding: 12px 80px 12px 36px;
+  background: var(--navy-soft);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--radius-md);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--white);
+  outline: none;
+  -moz-appearance: textfield;
+  transition: border-color .15s, box-shadow .15s;
+}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+input[type=number]:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+}
+input[type=number].error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(248,113,113,0.12);
+}
+
+/* ── CTA BUTTON ─────────────────────────────────────── */
+.cta-row { margin-top: 1.75rem; }
+.cta-btn {
+  width: 100%;
+  padding: 15px 24px;
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  cursor: pointer;
+  transition: background .15s, transform .1s, box-shadow .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.cta-btn:hover {
+  background: #d4b055;
+  box-shadow: 0 6px 24px rgba(201,168,76,0.25);
+}
+.cta-btn:active { transform: scale(0.99); }
+.cta-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+/* ── RIGHT: PANEL ───────────────────────────────────── */
+.panel-col {
+  position: sticky;
+  top: 84px;
+}
+
+.score-card {
+  background: var(--navy-mid);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  margin-bottom: 1.25rem;
+}
+.score-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+}
+
+/* Gauge SVG */
+.gauge-wrap { position: relative; text-align: center; margin-bottom: 1.5rem; }
+.gauge-wrap svg { width: 100%; max-width: 260px; overflow: visible; }
+.gauge-label {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.gauge-score {
+  font-family: Georgia, serif;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--white);
+  display: block;
+}
+.gauge-score-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 500;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Risk band */
+.risk-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 1.5rem;
+}
+.risk-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.risk-band-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Factor rows */
+.factor-list { display: flex; flex-direction: column; gap: 10px; }
+.factor-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--navy-soft);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--navy-line);
+  transition: border-color .2s;
+}
+.factor-icon {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.factor-icon.pass { background: var(--success-bg); color: var(--success); }
+.factor-icon.fail { background: var(--danger-bg); color: var(--danger); }
+.factor-text { flex: 1; min-width: 0; }
+.factor-name { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.factor-value { font-size: 14px; font-weight: 600; color: var(--white); font-variant-numeric: tabular-nums; }
+.factor-status {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.factor-status.pass { background: var(--success-bg); color: var(--success); }
+.factor-status.fail { background: var(--danger-bg); color: var(--danger); }
+
+/* Result verdict card */
+.verdict-card {
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  display: none;
+  animation: fadeUp .4s cubic-bezier(.16,1,.3,1);
+}
+.verdict-card.success {
+  background: var(--success-bg);
+  border: 1px solid rgba(45,212,160,0.25);
+}
+.verdict-card.danger {
+  background: var(--danger-bg);
+  border: 1px solid rgba(248,113,113,0.25);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.verdict-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+}
+.verdict-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.verdict-card.success .verdict-icon { background: rgba(45,212,160,0.2); }
+.verdict-card.danger  .verdict-icon { background: rgba(248,113,113,0.2); }
+.verdict-title { font-size: 16px; font-weight: 600; }
+.verdict-card.success .verdict-title { color: var(--success); }
+.verdict-card.danger  .verdict-title { color: var(--danger); }
+.verdict-desc { font-size: 13px; line-height: 1.65; }
+.verdict-card.success .verdict-desc { color: rgba(45,212,160,0.75); }
+.verdict-card.danger  .verdict-desc { color: rgba(248,113,113,0.75); }
+
+/* Info cards strip */
+.info-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.info-tile {
+  background: var(--navy-mid);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.info-tile-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; font-weight: 500; }
+.info-tile-value { font-size: 20px; font-weight: 600; color: var(--white); font-variant-numeric: tabular-nums; }
+
+/* Reset link */
+.reset-link {
+  display: block; width: 100%; text-align: center;
+  font-size: 13px; color: var(--text-dim);
+  background: none; border: 1px solid var(--navy-line);
+  border-radius: var(--radius-md); padding: 11px;
+  cursor: pointer; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: color .15s, border-color .15s;
+  text-decoration: none;
+}
+.reset-link:hover { color: var(--text-muted); border-color: var(--slate-dim); }
+
+/* ── FOOTER ─────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--navy-line);
+  text-align: center;
+  padding: 1.5rem 2rem;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 820px) {
+  nav { padding: 0 1.25rem; }
+  .page { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.5rem 1rem 4rem; }
+  .panel-col { position: static; }
+  .form-headline { font-size: 28px; }
+  .info-strip { display: none; }
+}
+@media (max-width: 480px) {
+  .section-card { padding: 1.25rem; }
+  .score-card   { padding: 1.5rem; }
+  .form-headline { font-size: 24px; }
+  .brand-name { font-size: 15px; }
+  .nav-pill { font-size: 10px; padding: 4px 10px; }
+  .cta-btn { font-size: 13px; padding: 14px 18px; }
+  .gauge-wrap svg { max-width: 220px; }
+  .gauge-score { font-size: 32px; }
+  .field-label { font-size: 12px; }
+  input[type=number] { font-size: 16px; } /* prevents iOS zoom */
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#">
+    <div class="brand-mark">L</div>
+    <span class="brand-name">Loan<span>Scan</span></span>
+  </a>
+  <span class="nav-pill">Risk Assessment</span>
+</nav>
+
+<div class="page">
+
+  <!-- ── LEFT COLUMN ────────────────────────────────── -->
+  <div class="form-col">
+    <p class="form-eyebrow">Eligibility tool</p>
+    <h1 class="form-headline">Is this loan application<br>low or high risk?</h1>
+    <p class="form-sub">Adjust the parameters below. The risk model evaluates your credit profile in real time against our fraud detection thresholds.</p>
+
+    <!-- Credit Profile -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <div class="section-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="section-title">Credit profile</div>
+          <div class="section-sub">Score and income leverage</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label class="field-label" for="credit">Credit score</label>
+          <span class="field-value-badge" id="credit-badge">650</span>
+        </div>
+        <div class="track-wrap">
+          <input type="range" id="credit" min="300" max="850" value="650" step="1"
+            oninput="onCredit(this.value)" aria-label="Credit score">
+        </div>
+        <div class="track-labels">
+          <span class="track-label">Poor · 300</span>
+          <span class="track-label">Excellent · 850</span>
+        </div>
+        <p class="field-note">Scores below 450 are flagged as high risk by the model.</p>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label class="field-label" for="dti">Debt-to-income ratio</label>
+          <span class="field-value-badge" id="dti-badge">0.30</span>
+        </div>
+        <div class="track-wrap">
+          <input type="range" id="dti" min="0.10" max="0.90" value="0.30" step="0.01"
+            oninput="onDTI(this.value)" aria-label="Debt to income ratio">
+        </div>
+        <div class="track-labels">
+          <span class="track-label">Low · 0.10</span>
+          <span class="track-label">High · 0.90</span>
+        </div>
+        <p class="field-note">Monthly debt payments as a fraction of gross monthly income.</p>
+      </div>
+    </div>
+
+    <!-- Payment History -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <div class="section-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div>
+          <div class="section-title">Payment history &amp; loan request</div>
+          <div class="section-sub">Repayment behaviour and amount</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label class="field-label" for="missed">Missed payments</label>
+          <span class="field-value-badge" id="missed-badge">0</span>
+        </div>
+        <div class="track-wrap">
+          <input type="range" id="missed" min="0" max="5" value="0" step="1"
+            oninput="onMissed(this.value)" aria-label="Missed payments">
+        </div>
+        <div class="track-labels">
+          <span class="track-label">None · 0</span>
+          <span class="track-label">Critical · 5</span>
+        </div>
+        <p class="field-note">More than 3 missed payments triggers the high-risk threshold.</p>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label class="field-label" for="amount">Loan amount requested</label>
+        </div>
+        <div class="num-input-wrap">
+          <span class="num-prefix">₹</span>
+          <input type="number" id="amount" min="1" max="50" value="10"
+            placeholder="e.g. 15" aria-label="Loan amount in lakhs">
+          <span class="num-suffix">lakhs</span>
+        </div>
+        <p class="field-note">Enter a value between ₹1 and ₹50 lakhs.</p>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button class="cta-btn" onclick="runAssessment()" id="assess-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Run risk assessment
+      </button>
+    </div>
+  </div>
+
+  <!-- ── RIGHT COLUMN ───────────────────────────────── -->
+  <div class="panel-col">
+
+    <!-- Gauge Score Card -->
+    <div class="score-card">
+      <div class="score-card-title">Risk score</div>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="trackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="#2dd4a0"/>
+              <stop offset="40%"  stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#f87171"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Track bg -->
+          <path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="#2a4060" stroke-width="12" stroke-linecap="round"/>
+          <!-- Gradient track -->
+          <path id="gauge-track" d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="url(#trackGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" style="transition: stroke-dashoffset .6s cubic-bezier(.16,1,.3,1)"/>
+          <!-- Needle -->
+          <line id="gauge-needle" x1="110" y1="115" x2="110" y2="40" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round" filter="url(#glow)" style="transform-origin:110px 115px; transform:rotate(-90deg); transition:transform .6s cubic-bezier(.16,1,.3,1)"/>
+          <circle cx="110" cy="115" r="5" fill="#c9a84c"/>
+          <!-- Labels -->
+          <text x="14"  y="128" font-family="Inter,sans-serif" font-size="10" fill="#546a82">Low</text>
+          <text x="92"  y="22"  font-family="Inter,sans-serif" font-size="10" fill="#546a82">Med</text>
+          <text x="192" y="128" font-family="Inter,sans-serif" font-size="10" fill="#546a82" text-anchor="end">High</text>
+        </svg>
+        <div class="gauge-label" style="bottom:16px">
+          <span class="gauge-score" id="gauge-score-num">—</span>
+          <span class="gauge-score-label">risk index</span>
+        </div>
+      </div>
+
+      <div class="risk-band" id="risk-band" style="opacity:0.35">
+        <div class="risk-dot" id="risk-dot" style="background:#546a82"></div>
+        <span class="risk-band-label" id="risk-band-label" style="color:#546a82">Run assessment to see result</span>
+      </div>
+
+      <div class="factor-list" id="factor-list">
+        <div class="factor-row">
+          <div class="factor-icon pass" id="fi-credit">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="factor-text">
+            <div class="factor-name">Credit score</div>
+            <div class="factor-value" id="fv-credit">650</div>
+          </div>
+          <span class="factor-status pass" id="fs-credit">OK</span>
+        </div>
+        <div class="factor-row">
+          <div class="factor-icon pass" id="fi-dti">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="factor-text">
+            <div class="factor-name">DTI ratio</div>
+            <div class="factor-value" id="fv-dti">0.30</div>
+          </div>
+          <span class="factor-status pass" id="fs-dti">OK</span>
+        </div>
+        <div class="factor-row">
+          <div class="factor-icon pass" id="fi-missed">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="factor-text">
+            <div class="factor-name">Missed payments</div>
+            <div class="factor-value" id="fv-missed">0</div>
+          </div>
+          <span class="factor-status pass" id="fs-missed">OK</span>
+        </div>
+        <div class="factor-row">
+          <div class="factor-icon pass" id="fi-amount">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="factor-text">
+            <div class="factor-name">Loan amount</div>
+            <div class="factor-value" id="fv-amount">₹10 L</div>
+          </div>
+          <span class="factor-status pass" id="fs-amount">OK</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verdict (hidden until assessed) -->
+    <div class="verdict-card" id="verdict-card">
+      <div class="verdict-header">
+        <div class="verdict-icon" id="verdict-icon"></div>
+        <div class="verdict-title" id="verdict-title"></div>
+      </div>
+      <div class="verdict-desc" id="verdict-desc"></div>
+    </div>
+
+    <!-- Info tiles -->
+    <div class="info-strip" id="info-strip" style="display:none">
+      <div class="info-tile">
+        <div class="info-tile-label">Credit score</div>
+        <div class="info-tile-value" id="it-credit">—</div>
+      </div>
+      <div class="info-tile">
+        <div class="info-tile-label">DTI ratio</div>
+        <div class="info-tile-value" id="it-dti">—</div>
+      </div>
+      <div class="info-tile">
+        <div class="info-tile-label">Missed payments</div>
+        <div class="info-tile-value" id="it-missed">—</div>
+      </div>
+      <div class="info-tile">
+        <div class="info-tile-label">Amount (₹ lakhs)</div>
+        <div class="info-tile-value" id="it-amount">—</div>
+      </div>
+    </div>
+
+    <button class="reset-link" id="reset-btn" onclick="resetAll()" style="display:none">
+      ↺ &nbsp;Reset and start over
+    </button>
+  </div>
+</div>
+
+<footer>
+  <p>LoanScan · ML-powered risk assessment &nbsp;·&nbsp; For informational purposes only &nbsp;·&nbsp; Not financial advice</p>
+</footer>
+
+<script>
+// ── State ──────────────────────────────────────────────
+let state = { credit: 650, dti: 0.30, missed: 0, amount: 10, assessed: false };
+
+// ── Slider sync ────────────────────────────────────────
+function onCredit(v) {
+  state.credit = parseInt(v);
+  const b = document.getElementById('credit-badge');
+  b.textContent = v;
+  b.style.color = v < 450 ? '#f87171' : v < 600 ? '#fbbf24' : '#2dd4a0';
+  b.style.borderColor = v < 450 ? 'rgba(248,113,113,.3)' : v < 600 ? 'rgba(251,191,36,.3)' : 'rgba(45,212,160,.3)';
+  liveUpdate();
+}
+function onDTI(v) {
+  state.dti = parseFloat(v);
+  document.getElementById('dti-badge').textContent = parseFloat(v).toFixed(2);
+  liveUpdate();
+}
+function onMissed(v) {
+  state.missed = parseInt(v);
+  const b = document.getElementById('missed-badge');
+  b.textContent = v;
+  b.style.color = parseInt(v) > 3 ? '#f87171' : '#e8edf4';
+  b.style.borderColor = parseInt(v) > 3 ? 'rgba(248,113,113,.3)' : '';
+  liveUpdate();
+}
+
+// ── Live factor panel update (no verdict yet) ──────────
+function liveUpdate() {
+  const amount = parseFloat(document.getElementById('amount').value) || 0;
+  state.amount = amount;
+  updateFactorPanel(false);
+}
+
+function updateFactorPanel(showVerdict) {
+  const { credit, dti, missed, amount } = state;
+
+  // Factor states (exact backend logic)
+  const creditBad  = credit < 450;
+  const missedBad  = missed > 3;
+  const amountBad  = amount <= 0;
+  const isHighRisk = creditBad && missedBad && (amount > 0);
+
+  // Update each factor row
+  setFactor('credit', credit.toString(),         !creditBad);
+  setFactor('dti',    dti.toFixed(2),            true);  // DTI not in risk formula
+  setFactor('missed', missed.toString(),         !missedBad);
+  setFactor('amount', '₹' + amount.toFixed(1) + ' L', !amountBad);
+
+  // Risk score: 0–100 composite
+  const creditScore  = Math.max(0, Math.min(100, ((450 - credit) / (450 - 300)) * 40));
+  const missedScore  = (missed / 5) * 35;
+  const amountScore  = (amount / 50) * 10;
+  const dtiScore     = ((dti - 0.1) / 0.8) * 15;
+  const riskIndex    = Math.min(100, Math.round(creditScore + missedScore + amountScore + dtiScore));
+
+  // Gauge
+  setGauge(riskIndex, showVerdict ? isHighRisk : null);
+
+  if (showVerdict) {
+    showVerdictCard(isHighRisk);
+    document.getElementById('info-strip').style.display = 'grid';
+    document.getElementById('it-credit').textContent  = credit;
+    document.getElementById('it-dti').textContent     = dti.toFixed(2);
+    document.getElementById('it-missed').textContent  = missed;
+    document.getElementById('it-amount').textContent  = amount.toFixed(1);
+    document.getElementById('reset-btn').style.display = 'block';
+  }
+}
+
+function setFactor(key, value, pass) {
+  const iconEl   = document.getElementById('fi-' + key);
+  const valueEl  = document.getElementById('fv-' + key);
+  const statusEl = document.getElementById('fs-' + key);
+  const cls = pass ? 'pass' : 'fail';
+  iconEl.className   = 'factor-icon ' + cls;
+  iconEl.innerHTML   = pass
+    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>'
+    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  valueEl.textContent  = value;
+  statusEl.className   = 'factor-status ' + cls;
+  statusEl.textContent = pass ? 'OK' : 'FLAG';
+}
+
+function setGauge(riskIndex, highRisk) {
+  // Arc: dasharray = 283 (half-circle circumference for r=90)
+  const pct    = riskIndex / 100;
+  const offset = 283 * (1 - pct);
+  document.getElementById('gauge-track').style.strokeDashoffset = offset;
+
+  // Needle: -90deg = far left (0), +90deg = far right (100)
+  const angle = -90 + pct * 180;
+  document.getElementById('gauge-needle').style.transform = `rotate(${angle}deg)`;
+
+  const scoreNum = document.getElementById('gauge-score-num');
+  scoreNum.textContent = riskIndex;
+
+  const band      = document.getElementById('risk-band');
+  const dot       = document.getElementById('risk-dot');
+  const bandLabel = document.getElementById('risk-band-label');
+  band.style.opacity = '1';
+
+  let color, label;
+  if (riskIndex < 35) {
+    color = '#2dd4a0'; label = 'Low risk';
+  } else if (riskIndex < 65) {
+    color = '#fbbf24'; label = 'Moderate risk';
+  } else {
+    color = '#f87171'; label = 'High risk';
+  }
+
+  if (highRisk !== null) {
+    color = highRisk ? '#f87171' : '#2dd4a0';
+    label = highRisk ? 'High risk — rejected' : 'Low risk — approved';
+  }
+
+  dot.style.background       = color;
+  bandLabel.style.color      = color;
+  scoreNum.style.color       = color;
+  bandLabel.textContent      = label;
+}
+
+function showVerdictCard(isHighRisk) {
+  const card  = document.getElementById('verdict-card');
+  const icon  = document.getElementById('verdict-icon');
+  const title = document.getElementById('verdict-title');
+  const desc  = document.getElementById('verdict-desc');
+
+  card.style.display = 'block';
+  card.className     = 'verdict-card ' + (isHighRisk ? 'danger' : 'success');
+
+  if (isHighRisk) {
+    icon.textContent   = '✕';
+    title.textContent  = 'Application rejected';
+    desc.textContent   = 'This profile matches a high-risk fraud pattern. All three critical thresholds — credit score, missed payments, and active loan amount — are simultaneously breached.';
+  } else {
+    icon.textContent   = '✓';
+    title.textContent  = 'Approved for verification';
+    desc.textContent   = 'This profile does not match a high-risk fraud pattern. The application will proceed to manual loan verification.';
+  }
+}
+
+function runAssessment() {
+  const amountEl = document.getElementById('amount');
+  const amount   = parseFloat(amountEl.value) || 0;
+  if (amount < 1 || amount > 50 || isNaN(amount)) {
+    amountEl.classList.add('error');
+    amountEl.focus();
+    return;
+  }
+  amountEl.classList.remove('error');
+  state.amount = amount;
+  state.assessed = true;
+  updateFactorPanel(true);
+}
+
+function resetAll() {
+  document.getElementById('credit').value  = 650;
+  document.getElementById('dti').value     = 0.30;
+  document.getElementById('missed').value  = 0;
+  document.getElementById('amount').value  = 10;
+  onCredit(650); onDTI(0.30); onMissed(0);
+
+  document.getElementById('verdict-card').style.display   = 'none';
+  document.getElementById('info-strip').style.display     = 'none';
+  document.getElementById('reset-btn').style.display      = 'none';
+  document.getElementById('gauge-score-num').textContent  = '—';
+  document.getElementById('gauge-score-num').style.color  = '';
+  document.getElementById('risk-band').style.opacity      = '0.35';
+  document.getElementById('risk-band-label').textContent  = 'Run assessment to see result';
+  document.getElementById('risk-band-label').style.color  = '#546a82';
+  document.getElementById('risk-dot').style.background    = '#546a82';
+  document.getElementById('gauge-track').style.strokeDashoffset = 283;
+  document.getElementById('gauge-needle').style.transform = 'rotate(-90deg)';
+  state.assessed = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Enter key on amount
+document.getElementById('amount').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runAssessment();
+});
+
+// Init live panel
+liveUpdate();
+</script>
+</body>
+</html>
